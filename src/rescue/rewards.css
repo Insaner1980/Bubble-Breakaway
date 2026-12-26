@@ -1,0 +1,212 @@
+/* Wildlife stays in the water behind the controls and the playable bubbles. */
+.visitor,.returning,.goldWave,.seaGlow,.lights {
+  position:absolute;pointer-events:none;z-index:-1;
+}
+.visitor {
+  left:0;top:24%;width:min(78vw,95vh);opacity:.28;filter:brightness(.18) blur(2px);
+  animation:passBy 10s ease-in-out both;
+}
+.visitor.revealed {opacity:.78;filter:drop-shadow(0 0 15px #59ebff)}
+.visitor .tail,.bigShark .tail {animation-duration:1.75s}
+.visitor .fin,.bigShark .fin {animation-duration:2.4s}
+.spots,.luminous {animation:shineThrough 2s ease-in-out alternate infinite}
+@keyframes shineThrough {to{filter:drop-shadow(0 0 5px #fffdbc) brightness(1.45)}}
+@keyframes passBy {
+  from {translate:-103% 12%;rotate:-5deg}
+  55% {translate:18vw -6%;rotate:1deg}
+  to {translate:104vw 14%;rotate:5deg}
+}
+.lagoon .swimmer {z-index:-1;filter:drop-shadow(0 0 5px #57fff2);opacity:.84}
+.returning {top:65%;left:0;width:min(17vw,17vh);filter:drop-shadow(0 0 7px #9afffa)}
+.wakeLight {
+  width:clamp(7px,1.3vw,19px);aspect-ratio:1;margin:min(8vw,8vh) 0 0 min(8vw,8vh);
+  border:1px solid #fffbd9;border-radius:50%;box-shadow:0 0 9px #fff7ab,inset 0 0 6px #75ebff;
+}
+.wakeLight:nth-child(odd),.lights b::after {
+  background:#fffeed;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.goldWave {
+  width:100vmax;aspect-ratio:1;top:50%;left:50%;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(closest-side,transparent 71%,#ffb71c40 92%,#fff5b0aa 97%,transparent);
+}
+.seaGlow {inset:0;background:radial-gradient(ellipse at 50% 35%,#fffabbab,#6effe688 55%,#a558fe88)}
+.lights {inset:0;overflow:hidden}
+/* The glow sits inside the moving light, so it is painted once instead of every frame. */
+.lights i {
+  position:absolute;width:clamp(8px,2.1vmin,22px);aspect-ratio:1;
+  animation:firefly 4.1s ease-in-out infinite alternate;
+}
+.lights b {position:absolute;inset:0;filter:drop-shadow(0 0 5px #54fffc)}
+.lights b::after {content:"";position:absolute;inset:0}
+.lights i:nth-child(odd) {scale:.68;animation-duration:3.3s}
+.lights i:nth-child(odd) b {filter:drop-shadow(0 0 5px #ffcc0c)}
+@keyframes firefly {from{opacity:.33;translate:-1vw 1vh}to{opacity:1;translate:1vw -5vh}}
+
+/* The bonus and the chest share a twilight version of the current lagoon. */
+.lagoon dialog:is(.glowDive,.diveEnd,.chest),#twilight {
+  isolation:isolate;
+  background:radial-gradient(ellipse at 50% 48%,#13459f70 0%,#021340bb 53%,#090330bc),
+    linear-gradient(#2c068c63,#03143c6b),var(--lagoonArt,var(--art)) center / 100% 100%;
+}
+#twilight::before,.glowDive::before,.diveEnd::before,.chest::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 52% 80% at 50% 0,#63fafb52,transparent),
+    repeating-conic-gradient(from 147deg at 50% -30%,transparent 0deg 7deg,#95faff0d 9deg,transparent 14deg 22deg);
+  mask-image:linear-gradient(black,transparent 94%);
+}
+/* #game already supplies the full-size reef behind the tint. */
+#twilight {--lagoonArt:none;position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+#twilight .lights i {will-change:transform,opacity}
+#twilight.paintedLights b {inset:-16px;filter:none;background:var(--blueLight) center/100% 100%}
+#twilight.paintedLights i:nth-child(odd) b {background-image:var(--goldLight)}
+#twilight.paintedLights b::after {display:none}
+#twilight .rays {will-change:transform,opacity}
+#twilight .rays:has(canvas)::before {display:none}
+#twilight .rays canvas {display:block;width:100%;height:100%}
+.mobileArt:not(:has(dialog.chest[open])) #twilight .rays {animation-play-state:paused}
+.mobileArt:has(dialog:is(.glowDive,.diveEnd)[open]) #twilight .rays {opacity:0}
+.mobileArt:has(dialog.chest[open]) #twilight .lights i:nth-child(n+21) {display:none}
+.mobileArt:not(:has(dialog:is(.glowDive,.diveEnd,.chest)[open])) #twilight i {animation-play-state:paused}
+.mobileArt:has(dialog:is(.glowDive,.diveEnd,.chest)[open]) #twilight {opacity:1}
+.mobileArt:has(#twilight) dialog:is(.glowDive,.diveEnd,.chest) {background:none}
+.mobileArt:has(#twilight) dialog:is(.glowDive,.diveEnd,.chest)::before {display:none}
+.diveContent,.chestContent {
+  position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4vh;
+}
+.diveContent h1,.chestContent h1 {font-size:clamp(24px,min(7.7vw,6.6vh),60px);margin:0 0 .25em}
+.diveContent h1 {color:#b4fffc;text-shadow:var(--outline),0 0 .31em #20dfff}
+#diveStatus {font-size:clamp(17px,min(5.4vw,4.2vh),38px);color:#fff3a7}
+#divePrize {font-size:clamp(15px,min(4.5vw,3.8vh),32px)}
+#glowGrid {
+  --side:min(89vw,60vh,650px);width:var(--side);height:var(--side);--size:calc(var(--side)/6);
+  position:relative;isolation:isolate;filter:drop-shadow(0 0 2.4vh #1aacf67d);
+}
+#glowGrid .bubble {
+  width:var(--size);height:var(--size);min-height:0;
+  box-shadow:0 0 .45em var(--solid);transition:scale .18s;
+}
+#glowGrid .orb {inset:3.5%;border-color:white;filter:brightness(1.09)}
+#glowGrid .orb svg {width:33%;opacity:.55}
+#glowGrid .bubble:is(:hover,:focus-visible) {scale:1.1;z-index:2}
+.diveEnd #divePrize {color:#ffeb86;animation:meet .5s ease-out both}
+
+.chestContent {gap:3vh}
+.rays {
+  position:absolute;top:51%;left:50%;translate:-50% -50%;z-index:-1;
+  aspect-ratio:1;width:min(116vw,90vh);
+  animation:rays 42s linear infinite;
+}
+.rays::before {
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(closest-side,#fff5ab 4%,#ffc44070 33%,transparent 78%),
+    repeating-conic-gradient(#fff9a829 0deg 7deg,transparent 8deg 18deg);
+  mask-image:radial-gradient(closest-side,black 30%,transparent);
+}
+@keyframes rays {to{rotate:1turn}}
+#openChest {
+  position:relative;width:min(78vw,58vh,530px);height:min(58.5vw,43.5vh,398px);min-height:0;
+  filter:drop-shadow(0 1.5vh 1vh #0806326b);animation:emerge .93s cubic-bezier(.16,.88,.25,1.2) backwards;
+}
+@keyframes emerge {from{translate:0 70vh;rotate:-12deg}to{translate:0 0;rotate:0deg}}
+#openChest svg {width:100%;overflow:visible}
+#openChest .lock,#openChest .lid {transform-box:fill-box;transform-origin:center}
+.chest:not(.opened) .lock {animation:unlockMe 1.9s 1s ease-in-out infinite}
+@keyframes unlockMe {20%{rotate:-9deg}30%{rotate:8deg;filter:brightness(1.4)}40%{rotate:0deg}}
+#openChest .lid {transform-origin:center bottom}
+.chest.opened .lock {opacity:0;animation:unlatch .42s ease-in both}
+@keyframes unlatch {from{opacity:1}to{opacity:0;translate:0 var(--drop,40px);rotate:34deg}}
+.chest.opened .lid {scale:1 .6;translate:0 var(--lift,-34px);filter:brightness(.63);animation:openLid .55s .14s ease-out both}
+@keyframes openLid {from{scale:1 1;translate:0 0;filter:none}to{scale:1 .6;translate:0 var(--lift,-34px);filter:brightness(.63)}}
+.chest.opened #openChest {scale:.57;translate:0 13vh;transition:scale .57s,translate .57s}
+.chest.opened .lootGlow {filter:drop-shadow(0 0 18px #ffef64)}
+.chest.opened h1 {color:#fff39d}
+#claim {width:auto;min-width:9.6em;padding:0 1.2em;position:relative;font-size:clamp(16px,min(5.8vw,4vh),32px)}
+.opened #claim {top:4.5vh}
+#loot {
+  pointer-events:none;position:absolute;top:42%;left:50%;translate:-50% -50%;
+  width:min(86vw,58vh,600px);filter:drop-shadow(0 0 1.4vh #ffeaa9b0);
+}
+#loot:has(.sample) {filter:none}
+/* Fully transparent layers are not painted ahead. This is too faint to be seen. */
+.chest:not(.opened) #loot {opacity:.003;will-change:transform,opacity}
+.chest:not(.opened) #loot * {animation-play-state:paused}
+.opened #loot {animation:liftPrize .77s .24s cubic-bezier(.2,.8,.23,1.25) both}
+@keyframes liftPrize {from{scale:.1;opacity:0;translate:-50% 9vh}to{scale:1;opacity:1;translate:-50% -50%}}
+
+.floating,.frond,.vent {transform-box:fill-box;transform-origin:center;animation:bob 3s ease-in-out infinite alternate}
+.frond {transform-origin:center bottom;animation:sway 4.5s ease-in-out alternate infinite}
+.vent {animation:vent 2.2s ease-out infinite}
+@keyframes vent {from{translate:0 17px;opacity:0}50%{opacity:1}to{translate:0 -16px;opacity:0}}
+.wreck {transform-origin:160px 114px;animation:rock 3.8s ease-in-out alternate infinite}
+@keyframes rock {from{transform:rotate(-9deg)}to{transform:rotate(-5deg)}}
+.bigShark {animation:bob 4.1s ease-in-out alternate infinite;filter:drop-shadow(0 0 10px #50eeff)}
+.sample {
+  display:flex;align-items:center;justify-content:center;aspect-ratio:2.4;
+  --size:min(21vw,16vh,160px);
+}
+.sample .bubble {position:relative;animation:bob 2s ease-in-out alternate infinite}
+.sample b {position:absolute;inset:0;filter:drop-shadow(0 0 .5em #affeef)}
+#loot .sample b {filter:drop-shadow(0 0 .5em #affeef) drop-shadow(0 0 1.4vh #ffeaa9b0)}
+.sample .bubble:nth-child(2) {scale:1.19;z-index:1;animation-delay:-.76s;top:-.46em}
+[data-style="5"] .bubble:not(.power)::before {
+  content:"";position:absolute;z-index:1;inset:9% 12% 66% 63%;background:white;
+  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+}
+[data-style="35"] .bubble:not(.power) .orb {border-color:#eaffff;box-shadow:inset -.07em -.06em .02em #e1fbffbb,inset 0 0 .08em #a593ff,0 0 .06em #b8fffe}
+[data-style="65"] .bubble:not(.power) .orb {border:.032em solid #ffe477;box-shadow:inset .025em .035em .05em #fffcb9,inset -.03em -.04em .06em #f0851e,0 0 .06em #ffcd36}
+
+/* The treasure tour, original residents and discoveries share the reef controls. */
+.reefPage:has(.tour) #treasures {display:none}
+.lagoon #shoal.tour {display:flex;flex-flow:column nowrap;gap:1.4vh;height:59vh;max-height:59vh;margin:0}
+.landmarkTitle {display:grid;font-size:clamp(20px,min(6.6vw,4.4vh),40px);color:#ffed9c;gap:.12em}
+.landmarkTitle small {font-size:.62em;color:#ebffff}
+.panorama {display:flex;align-items:center;justify-content:center;min-height:0;position:relative;flex:auto}
+.reefGuest {
+  position:absolute;pointer-events:none;width:min(11vw,12vh);top:4%;left:12%;
+  filter:drop-shadow(0 .14em .14em #082d5d88);animation:cruise 10s ease-in-out infinite;
+}
+.reefGuest:nth-child(2) {top:74%;left:78%;scale:-.86 .86;animation-delay:-5s}
+.reefGuest:nth-child(3) {top:2%;left:81%;scale:-.63 .63;animation-delay:-2s}
+.reefGuest:nth-child(4) {top:76%;left:8%;scale:.56;animation-delay:-7s}
+.panorama .round {position:absolute;width:var(--button);height:var(--button);top:50%;translate:0 -50%;z-index:1}
+#previousPrize {left:1%}
+#previousPrize svg {rotate:180deg}
+#nextPrize {right:1%}
+.island {
+  height:100%;width:min(80%,90vh);display:grid;place-items:center;
+  filter:drop-shadow(0 .3em .35em #00153573);animation:appearAtSea .52s ease-out both;
+  background:radial-gradient(closest-side,#97faff56,transparent);
+}
+.island .landmark,.island .bigShark,.island .sample {position:absolute;width:100%;height:100%}
+.island .bigShark svg {height:100%;width:100%}
+.island .sample {--size:min(18vw,16vh,160px)}
+@keyframes appearAtSea {from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+.tripActions,.reefActions:has(#habitats) {display:flex;flex-wrap:wrap;justify-content:center;gap:min(2vw,1.5vh)}
+.tripActions:empty {display:none}
+.tripActions button,.lagoon .reefActions:has(#habitats) button {
+  margin:0;width:auto;min-width:4.2em;font-size:clamp(14px,min(4.35vw,3.5vh),30px);padding:0 .86em;
+}
+#diveAgain {border:2px solid #b1f8ff;background:linear-gradient(#2b94be,#3c319f);box-shadow:0 0 12px #63eee780}
+#diveAgain span {color:#ffed80}
+@media (max-width:520px) {
+  .island {width:72%}
+  .lagoon .reefActions:has(#habitats) button {padding:0 .64em}
+  .chest.opened #openChest {translate:0 min(12vh,23vw)}
+  #loot {top:46%}
+  .opened #claim {top:min(7vh,11vw)}
+  .reefGuest:nth-child(2),.reefGuest:nth-child(4) {top:83%}
+}
+@media (max-height:490px) {
+  .diveContent,.chestContent {gap:2.6vh}
+  .diveContent h1,.chestContent h1 {font-size:7.5vh;margin:0}
+  #glowGrid {--side:58vh}
+  .reefPage:has(.tour) h1 {font-size:6.4vh}
+  .lagoon #shoal.tour {height:58vh;gap:1vh}
+  @media (orientation:landscape) {
+    .landmarkTitle {font-size:min(6vh,4.6vw);display:flex;gap:.5em;align-items:center;justify-content:center}
+    .landmarkTitle small {font-size:.85em}
+  }
+  .tripActions button {min-height:34px}
+  .island .sample {--size:14vh}
+}

@@ -1,0 +1,11 @@
+/node_modules/
+/dist/
+/dist-crazygames/
+/dist-gamepix/
+/output/*
+!/output/Bubble-Breakaway-Lagoon.html
+/reports/
+/backup-*.zip
+/distribution/lagoon/submission-private.md
+.env
+.env.*
