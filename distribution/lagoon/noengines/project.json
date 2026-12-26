@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "kind": "game",
+  "title": "Bubble Breakaway",
+  "version": "2.0.0",
+  "category": "Puzzle",
+  "description": "A little turtle is one bubble away from open water. Tap two touching bubbles of the same color to set it free. As the other bubbles float up, three or more can meet and start a chain reaction. Save several friends with one tap to earn a golden pearl.\n\nExplore 100 puzzles across ten underwater regions. Open treasure chests, light up your reef and discover secret animals. Try a new daily challenge, collect a shell each day and unlock endless dives after the last level.",
+  "controls": "Tap or click a group of two or more matching bubbles. Hold to preview the group. Use the curved arrow to undo a move or the light bulb for a hint. Press U to undo, H for a hint or P to pause. Open How to play in the pause menu for animated tips.",
+  "license": "All rights reserved. Fredoka is distributed under the SIL Open Font License 1.1. See Fredoka-LICENSE.txt.",
+  "cover": "cover.webp",
+  "banner": "banner.webp",
+  "tags": [
+    "Puzzle",
+    "Casual",
+    "Single player",
+    "Underwater",
+    "Touchscreen"
+  ],
+  "credits": "Finnvek. Fredoka by The Fredoka Project Authors.",
+  "aiUse": "Yes. AI assisted with code, game text, testing, reef artwork and title graphics. The browser synthesizes sound effects using AI-assisted code.",
+  "progress": {
+    "achievements": [
+      {
+        "id": "first-rescue",
+        "title": "First Rescue",
+        "description": "First friend saved"
+      },
+      {
+        "id": "bubble-master",
+        "title": "Bubble Master",
+        "description": "Pop 1,000 bubbles"
+      },
+      {
+        "id": "chain-reaction",
+        "title": "Chain Reaction",
+        "description": "Start a 5-step chain"
+      },
+      {
+        "id": "perfect-ten",
+        "title": "Perfect Ten",
+        "description": "Get 3 stars in 10 levels"
+      },
+      {
+        "id": "ocean-guardian",
+        "title": "Ocean Guardian",
+        "description": "Rescue 500 friends"
+      },
+      {
+        "id": "lagoon-complete",
+        "title": "Legend of the Deep",
+        "description": "Clear all 100 levels"
+      }
+    ],
+    "leaderboards": [
+      {
+        "id": "lagoon-stars",
+        "title": "Adventure Stars",
+        "unit": "stars"
+      },
+      {
+        "id": "lagoon-rescues",
+        "title": "Ocean Rescues",
+        "unit": "friends"
+      },
+      {
+        "id": "lagoon-endless",
+        "title": "Endless Dive",
+        "unit": "dives"
+      }
+    ]
+  }
+}

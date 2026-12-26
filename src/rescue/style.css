@@ -1,0 +1,557 @@
+@font-face {
+  font-family: Fredoka;
+  src: url('@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --art: url('/reef.webp');
+  --button: clamp(44px,min(7.5vh,12vw),72px);
+  --space: clamp(8px,min(2vw,2.4vh),32px);
+  --outline: 0 2px 0 #072754, 0 3px 6px #00102c99;
+  font: 600 20px/1.1 Fredoka, system-ui, sans-serif;
+  color: #fff;
+  background: #023166;
+  text-shadow: var(--outline);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-aspect-ratio: 4/5) {
+  :root { --art: url('/deep.webp'); }
+}
+* { box-sizing: border-box }
+body { margin: 0; overflow:hidden }
+button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  touch-action: manipulation;
+  cursor: pointer;
+  text-shadow: inherit;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:filter .15s, transform .15s;
+}
+button:disabled { opacity:.42; cursor:default }
+button:focus-visible { outline:3px solid #fff9a6; outline-offset:3px }
+button:not(.bubble):enabled:active { transform:translateY(3%) scale(.95) }
+@media (hover:hover) { button:not(.bubble):enabled:hover { filter:brightness(1.15) } }
+svg { display:block; pointer-events:none }
+#game, #sea, #drift {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+#game,.aquarium { background:var(--art) center / 100% 100% no-repeat, #034578 }
+#sea {
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  isolation:isolate;
+}
+#sea::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 50%, #05d9eb22 0%, transparent 57%),
+    linear-gradient(104deg, transparent 26%, #90ffff09 33%, transparent 40%, #90ffff09 61%, transparent 67%);
+  pointer-events:none;
+  animation:tide 8s ease-in-out alternate infinite;
+  z-index:-1;
+}
+@keyframes tide { to {opacity:.33; transform:scaleX(1.13)} }
+#drift { pointer-events:none; z-index:-1 }
+#drift i,.pearl {
+  position:absolute;
+  aspect-ratio:1;
+  border-radius:50%;
+  box-shadow:inset 0 0 2px 1px #98ffff8c,0 0 3px #68ddff9c;
+  background:radial-gradient(circle at 30% 23%,white 4%,transparent 25%);
+}
+#drift i { bottom:-5%; animation:drift linear infinite }
+@keyframes drift {
+  0%,100% { opacity:0 }
+  18%,85% { opacity:.65 }
+  34% { transform:translate(1.5vw,-38vh) }
+  70% { transform:translate(-1vw,-76vh) }
+  100% { transform:translate(0,-110vh) }
+}
+header { position:relative; display:flex; justify-content:center; z-index:2; pointer-events:none }
+header button { pointer-events:auto }
+#brand { display:flex; flex-direction:column; justify-content:center; align-items:center; }
+#brand img { min-height:0; object-fit:contain; filter:drop-shadow(0 .5vh .45vh #00284a73) }
+#budget:empty {display:none}
+#budget {
+  font-weight:680;line-height:1.04;
+  color:#fff395;
+  border-radius:3em;
+  box-shadow:inset 0 2px 3px #68efff59,0 3px #001c498c;
+}
+#budget.low {color:#fff}
+#brand:has(#budget:not(:empty)) {gap:.6vh}
+#brand:has(#budget:not(:empty)) img {height:43%}
+#brand:has(#budget:not(:empty)) #level {font-size:clamp(16px,2.7vh,30px)}
+#level { display:flex; align-items:center; gap:.42em; font-weight:650; }
+#reef, .round {
+  border-radius:100vw;
+  border:2px solid #64e6f4;
+  background:radial-gradient(ellipse 75% 65% at 45% 0%,#1c9ccccc,transparent),linear-gradient(#075682,#023060);
+  box-shadow:inset 0 2px 2px #adffff8c,inset 0 -4px 1px #00184591,0 3px 0 #032448,0 .3em .55em #0022495c;
+  height:var(--button);
+  font-weight:650;
+}
+.round { width:var(--button) }
+.round svg { width:55%; filter:drop-shadow(0 2px 1px #01365b) }
+#reef,.tools,#close { position:absolute; top:var(--space) }
+#reef { left:var(--space); gap:.26em; font-size:clamp(16px,3vh,32px); padding:0 .8em 0 .24em }
+#reef :is(svg,.liveArt) { width:calc(var(--button)*.96); filter:drop-shadow(0 2px 2px #02183b) }
+.tools { right:var(--space); display:flex;gap:calc(var(--button)*.22) }
+#pause { border-color:#ffeb86; color:#ffdf4a }
+#pool { position:relative; display:grid;place-items:center;min-height:0;min-width:0 }
+#board { position:relative; flex:none; touch-action:manipulation; isolation:isolate }
+#board::before {
+  content:"";position:absolute;inset:-15%;
+  background:radial-gradient(ellipse closest-side,#00174236 20%,transparent 100%);
+  pointer-events:none;
+}
+.bubble,.fish {
+  position:absolute;
+  width:var(--size);
+  height:var(--size);
+  border-radius:50%;
+}
+.R { --light:#ff9ec5; --solid:#ff3164; --rim:#e30745; --dark:#850751; --refract:#ff9757 }
+.B { --light:#90fff6; --solid:#0addce; --rim:#009fcf; --dark:#134da6; --refract:#85ffb4 }
+.Y { --light:#fff998; --solid:#ffcd17; --rim:#f29000; --dark:#c45305; --refract:#fff464 }
+.V { --light:#f3beff; --solid:#b854ff; --rim:#7e27ec; --dark:#480de7; --refract:#ff8cf9 }
+.G { --light:#e2ff88; --solid:#7be923; --rim:#16b54a; --dark:#08702b; --refract:#c2ff4a }
+.power { --light:#fffad9; --solid:#ffb70c; --rim:#f28800; --dark:#914000; --refract:#ffef83 }
+.Bomb,.Giant { --light:#95b9eb; --solid:#213466; --rim:#131b3d; --dark:#030925; --refract:#718af4 }
+.bubble.Bomb .orb,.bubble.Giant .orb {border:.035em solid #ffe382;box-shadow:inset 0 0 .11em #94b5ff,0 .04em .07em #001535aa}
+.bubble.Bomb .orb svg {width:83%;left:10%;top:6%}
+.bubble.Giant .orb svg {filter:drop-shadow(0 0 .05em #00fcff)}
+.Shell { --light:#efffff; --solid:#65acdb; --rim:#364793; --dark:#2b2054; --refract:#ffb4fd }
+.bubble.power svg {opacity:1;left:15%;top:15%;width:70%}
+.Rainbow .orb {background:radial-gradient(circle,#fff7,transparent 58%),conic-gradient(#ff327f,#ffcd1b,#6efa5a,#00e4ee,#8a45ff,#ff327f)}
+.ice::after {content:"";position:absolute;inset:2%;border-radius:24%;background:linear-gradient(130deg,#d9ffffb8 18%,#5edaff44 19% 46%,#eeffff80 47% 54%,#43daff22 55%);border:calc(var(--size)*.04) solid #d5ffff;box-shadow:inset 0 0 8px white,0 2px 4px #0065ac}
+.orb,.orb::before,.orb::after {
+  content:"";position:absolute;border-radius:50%; pointer-events:none;
+}
+.orb {
+  inset:1.9%;
+  background:
+    radial-gradient(ellipse 35% 17% at 50% 86%,var(--refract) 0%,transparent 100%),
+    radial-gradient(circle at 28% 18%,var(--light),transparent 30%),
+    radial-gradient(ellipse 62% 56% at 51% 65%,var(--solid) 13%,var(--rim) 72%,transparent 93%),
+    linear-gradient(156deg,var(--light) 11%,var(--solid) 50%,var(--dark) 82%);
+  border:calc(var(--size)*.012) solid var(--light);
+  box-shadow:
+    inset .01em .025em .047em #fff7,
+    inset -.015em -.055em .045em var(--dark),
+    inset 0 0 .045em .015em white,
+    0 .035em .025em #00173c66, 0 .063em .11em #00163155;
+  font-size:var(--size);
+  transition:filter .16s, scale .16s;
+}
+.orb::before {
+  inset:3% 7% 42% 5%;
+  background:
+    radial-gradient(ellipse 23% 14% at 32% 22%,white 50%,#ffffffdd 72%,transparent 85%),
+    radial-gradient(circle at 12% 39%,white 3%,transparent 4.5%),
+    linear-gradient(165deg,#fff9, #ffffff19 76%, transparent 81%);
+  transform:rotate(-17deg);
+  animation:gleam 4s ease-in-out infinite alternate;
+}
+.orb::after {
+  inset:4%;
+  background: radial-gradient(circle closest-side at 47% 47%,transparent 82%,#ffffffef 94%, transparent 99%);
+  mask-image:radial-gradient(ellipse 30% 30% at 85% 85%,black,transparent 95%);
+}
+.orb svg { width:33%;position:absolute;top:35%;left:33.5%;opacity:.25;filter:drop-shadow(0 .018em .013em var(--dark)) }
+@keyframes gleam { to {transform:translate(2%,2%) rotate(-12deg)} }
+.bubble:active .orb { scale:.91 }
+.hover .orb { filter:brightness(1.2) saturate(1.1); scale:1.035 }
+.bubble.lit .orb { animation:lit 1.65s ease-in-out infinite }
+.bubble.pointed { z-index:3 }
+@keyframes lit {
+  0%,100% { outline:.012em solid #ffffffac;outline-offset:-.007em }
+  38% { outline:.022em solid #fffadd;outline-offset:.012em; filter:drop-shadow(0 0 .072em #fdf99e); scale:1.018 }
+}
+#finger {
+  pointer-events:none;position:absolute;left:55%;top:57%;
+  width:clamp(48px,72%,138px);
+  transform:translate(-32%,-15%) rotate(-20deg);
+  transform-origin:33% 14%;
+}
+#finger.flip { transform:translate(-32%,-15%) rotate(18deg) }
+#finger svg { width:100%; pointer-events:visiblePainted; transform-origin:33% 14%;filter:drop-shadow(0 4px 3px #02164365); animation:point 1.58s ease-in-out infinite }
+#finger::before {
+  content:"";position:absolute;top:14%;left:33%;width:46%;aspect-ratio:1;border:3px solid #fffbdc;
+  border-radius:50%;box-shadow:0 0 8px #fff3bd;translate:-50% -50%;animation:pulse 1.58s ease-out infinite;
+}
+@keyframes point {
+  0%,20%,100% { transform: translate(10%,13%) rotate(-8deg) }
+  42%,55% { transform:scale(.88) translate(0,0) }
+}
+@keyframes pulse {
+  0%,40% {scale:.35; opacity:0}
+  47% {opacity:1}
+  78%,100% {opacity:0;scale:1.85}
+}
+.fish { display:grid; place-items:center; filter:drop-shadow(0 .55vh .5vh #00173377); pointer-events:none }
+.fish svg { width:103%;animation:bob 2.8s var(--phase) ease-in-out alternate infinite }
+.fish.left svg { scale:-1 1 }
+.fin,.tail,.eye,.tendrils { transform-box:fill-box;transform-origin:center }
+.tail { transform-origin:right;animation:swish .53s ease-in-out infinite alternate }
+.fin { animation:fin .73s ease-in-out infinite alternate }
+.eye { animation:blink 4.95s var(--phase,0s) infinite }
+.tendrils { animation:bob 1s ease-in-out infinite alternate }
+@keyframes swish { to {transform:scaleX(.62) rotate(9deg)} }
+@keyframes fin { to {transform:rotate(-16deg) scaleY(.66)} }
+@keyframes blink { 0%,92%,98%,100% { transform:scaleY(1) } 95% {transform:scaleY(.08)} }
+@keyframes bob { from { transform:translateY(-3%) rotate(-7deg) } to { transform:translateY(6%) rotate(3deg) } }
+.puffer svg {animation:puff 2.8s var(--phase) ease-in-out infinite}
+.turtle .fin {animation-duration:1.35s}
+.dolphin.escaping svg {animation:leap .9s ease-in-out}
+.jelly svg {animation:float 2.1s var(--phase) ease-in-out infinite}
+.crab .fin {animation-duration:.42s}
+.octopus .tendrils,.crab .tendrils {animation:wriggle .74s var(--phase) ease-in-out infinite alternate}
+.seahorse svg {animation-duration:3.6s}
+.ray .fin {animation:wing 1.5s ease-in-out infinite alternate}
+.whale svg {animation-duration:4.2s}
+@keyframes puff {0%,100% {transform:translateY(-3%) scale(.92)} 55% {transform:translateY(3%) scale(1.09)}}
+@keyframes float {0%,100% {transform:translateY(-5%) scale(.94,1.05)} 64% {transform:translateY(6%) scale(1.08,.87)}}
+@keyframes wriggle {to {transform:scaleX(1.09) rotate(7deg)}}
+@keyframes leap {to {transform:rotate(-360deg)}}
+@keyframes wing {to {transform:rotate(22deg) scaleY(.42)}}
+#combo {
+  position:absolute;
+  top:0;left:50%;translate:-50% -25%;rotate:-5deg;
+  color:#fff585;white-space:nowrap;pointer-events:none;
+  font-size:clamp(24px,5.5vh,64px);font-weight:700;
+  text-shadow:0 .075em #b44f00,0 .12em .08em #001137,0 0 .3em #e69311;
+}
+footer { z-index:1; align-self:center; justify-self:center; width:min(94vw,80vh,800px); display:grid; grid-template-columns:auto 1fr auto;align-items:center;text-align:center;gap:6px; padding-bottom:2vh }
+#hint { font-weight:650; font-size:clamp(16px,min(5.2vw,3.5vh),38px);text-wrap:balance }
+.ring,.spark,.drop,.pearl,.swimmer {position:absolute;pointer-events:none;z-index:6;display:block}
+.ring,.spark,.drop,.pearl {margin:0;translate:-50% -50%;aspect-ratio:1;border-radius:50%}
+.ring { width:calc(var(--radius)*1.6); border:calc(var(--radius)*.036) solid var(--light); box-shadow:0 0 10px var(--solid), inset 0 0 8px var(--light) }
+.spark { width:calc(var(--radius)*.28);background:#fffadd;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%) }
+.drop {width:calc(var(--radius)*.16);background:radial-gradient(circle at 30% 25%,white,var(--light) 26%,var(--solid) 74%);box-shadow:0 0 4px var(--light)}
+.pearl {width:calc(var(--radius)*.21)}
+.swimmer {width:min(8vw,10vh);left:0;filter:hue-rotate(25deg)}
+
+dialog {
+  --p:clamp(16px,min(5vw,3.8vh),32px);
+  color:white;
+  font:650 var(--p)/1.06 Fredoka,system-ui,sans-serif;
+  text-shadow:var(--outline);
+  padding:.94em 1.15em .64em;
+  width:min(91vw,15.5em);
+  max-width:100%;max-height:97dvh;
+  text-align:center;
+  --edge:#82f2ff;
+  border:.108em solid var(--edge);
+  border-radius:1.55em;
+  --fill:radial-gradient(ellipse at 50% 0%, #0ca1c9 0%,transparent 55%),linear-gradient(180deg,#01588e,#022655);
+  background:var(--fill);
+  box-shadow:inset 0 .11em .2em #a1f3fd99,inset 0 -.36em .3em #020d4177,0 .23em 0 #023259,0 .6em 2em #00113980;
+}
+dialog[open]:not(.aquarium) { animation:surface .3s cubic-bezier(.2,.8,.25,1.25) both }
+dialog::backdrop {background:#00153669;backdrop-filter:blur(4px)}
+@keyframes surface {from{opacity:var(--surfaceStart,0);transform:scale(.88) translateY(3%)}to{opacity:1;transform:none}}
+dialog h1 {margin:.04em 0 .35em;font-size:1.63em;letter-spacing:-.02em}
+dialog p {font-size:.82em; margin:.6em 0 1.2em;line-height:1.18}
+dialog button {width:100%; min-height:44px; height:2.35em;border-radius:1.4em;gap:.45em }
+dialog button svg {width:1em}
+.primary {
+  font-weight:700; font-size:1.1em;color:#57300d;
+  background:linear-gradient(#fff194,#ffcf29 49%,#ffb50d 50%,#ff9b06);
+  box-shadow:inset 0 .12em .08em #fff7c0,inset 0 -.15em #f78700,0 .17em 0 #ac4607,0 .26em .4em #020d4580;
+  text-shadow:0 1px #fff398; border:.065em solid #fff4bb;
+}
+.sub { font-size:.88em;margin-top:.62em;background:#00254d6e }
+.crest { height:2.4em;margin:-.3em 0 0;display:grid;place-items:center }
+.crest :is(svg,.liveArt) {width:3.26em;rotate:-13deg;filter:drop-shadow(0 .15em .1em #02355666)}
+.stars {display:flex;align-items:center;justify-content:center;gap:.1em; margin:.62em 0 .13em}
+.stars span {width:28%;rotate:-11deg;filter:drop-shadow(0 .13em .08em #001e5c70)}
+.stars span:nth-child(2) {width:34%;rotate:0deg;translate:0 -10%}
+.stars span:last-child {rotate:11deg}
+.stars .empty {filter:brightness(.38) saturate(.1);opacity:.4}
+.stars svg {width:100%}
+.setting {font-size:.88em;margin-top:.66em;padding:0 1em;background:#043669;border:1px solid #289bbc}
+.setting b {margin-left:auto;color:#ffdf53}
+.setting svg {width:1.1em}
+dialog.aquarium {width:100%;height:100%;max-height:100%;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.reefPage { position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); padding:4vh 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh }
+#close {right:var(--space);min-height:var(--button);z-index:2}
+.stats {display:flex;align-items:center;justify-content:center;gap:.4em}
+.stats svg {width:1.6em}
+.stats svg:nth-child(2) {width:1.23em;margin-left:.45em}
+@media (max-aspect-ratio: 4/5) {
+  #reef {width:var(--button);padding:0}
+  #reef span {display:none}
+  #reef :is(svg,.liveArt) {width:86%}
+  .tools {flex-direction:column;gap:8px}
+}
+@media (min-aspect-ratio: 81/100) and (max-aspect-ratio: 13/10) {
+  #reef {padding:0;width:var(--button)}
+  #reef span {display:none}
+}
+@media (max-height: 490px) {
+  #brand img {display:none}
+  footer {width:min(90vw,132vh);padding:0}
+  .loss .crest {display:none}
+  .paused button,.loss button {min-height:38px;height:2.1em;margin-top:.32em}
+  .paused h1,.loss h1 {font-size:1.34em}
+  .loss p {margin:.3em 0}
+  dialog:not(.aquarium) {--p:clamp(15px,4.6vh,21px);padding:.6em 1.1em}
+  .result .crest {display:none}
+  dialog h1 {margin-bottom:.22em}
+  .result p {margin:.4em 0 .7em}
+}
+#scene, .tint {position:absolute;inset:0;pointer-events:none;z-index:-1}
+.edge {position:absolute;width:min(31vw,65vh);left:-5vw;bottom:0;opacity:.82}
+.edge.right {left:auto;right:-5vw;--flip:scaleX(-1) scaleY(.75);transform:var(--flip);transform-origin:bottom}
+#undo.suggested {border-color:#ffec77;box-shadow:0 0 18px #ffe278}
+#next {background:transparent;color:#fff4ab;font-size:.86em;margin-top:.3em}
+#viewLevels.setting svg {margin-left:auto}
+.pages {display:flex;align-items:center;justify-content:space-between;font-size:.9em;margin:.6em 0}
+.pages .round {width:44px;height:44px}
+#prev svg {transform:scaleX(-1)}
+#shoal {width:min(90vw,115vh,1080px);display:flex;flex-wrap:wrap;gap:2vh 1vw;align-content:center;justify-content:center}
+#return {width:min(68vw,10em)}
+@media(max-aspect-ratio:4/5){
+  #shoal {gap:2vh 4vw}
+  #brand:has(#budget:not(:empty)) img {max-width:51vw}
+  #brand:has(#budget:not(:empty)) #level {font-size:clamp(15px,4.7vw,23px)}
+}
+@media(max-height:490px) {
+  .pages {margin:.3em auto;width:80%}
+  #shoal {gap:1vh 2vw}
+  .reefPage {gap:2.5vh}
+  .reefPage h1 {font-size:1.25em;margin:0}
+  .reefPage #return {min-height:36px}
+}
+#sea.rescue { grid-template-rows:26% 57% 17% }
+.rescue header {padding-top:1.1vh}
+.rescue #brand {gap:.6vh;min-width:0}
+.rescue #brand img {height:10.2vh;max-width:min(36vh,49vw)}
+.summary,#goal,#wallet,.prize,#treasures,#treasures span {display:flex;align-items:center;justify-content:center}
+.summary {gap:1em}
+.summary #level {font-size:clamp(16px,2.9vh,32px)}
+.summary #budget {font-size:clamp(15px,2.8vh,29px);border:0;background:#002a51ac;color:#fff;padding:.2em .62em}
+.summary #budget.low {background:#ae1745}
+.rescue #finger svg {pointer-events:none}
+#goal {
+  margin-top:clamp(5px,1vh,12px);
+  gap:.35em;border-radius:2em;padding:.22em .84em .28em;
+  font-size:clamp(17px,3.8vh,43px);font-weight:660;
+  border:2px solid #9af4ff;background:linear-gradient(#08669a,#023165);
+  box-shadow:inset 0 2px 6px #abffff65,0 3px #00214b9e,0 4px 13px #0039554d;
+}
+#goal.met {background:linear-gradient(#078e85,#055464);border-color:#ffe583;color:#fff8ba}
+.goldPearl {
+  display:inline-block;flex:none;position:relative;width:1em;aspect-ratio:1;border-radius:50%;
+  border:1px solid #fff4ad;
+  background:radial-gradient(circle at 29% 21%,#fff 6%,transparent 23%),
+    radial-gradient(circle at 62% 79%,#fff9a4 2%,transparent 28%),
+    radial-gradient(circle at 45% 36%,#fff4ac 7%,#ffc92c 46%,#ee7a07 73%,#ffe374 87%);
+  box-shadow:inset 0 0 .11em #fff7cd,0 .08em .08em #894800,0 0 .38em #ffcd488f;
+}
+.goldPearl::before {content:"";position:absolute;inset:-20% -20% 64% 64%;background:#fffcea;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#wallet {gap:.25em;padding:.2em .45em;margin-left:.2em;border-radius:2em;background:#00295794;color:#ffef95;font-size:.88em}
+.fish.golden {filter:drop-shadow(0 0 9px #ffe95b);z-index:4}
+.wake {position:absolute;width:var(--size);height:var(--size);pointer-events:none}
+.wake::before {content:"";position:absolute;top:66%;left:var(--shift);width:12%;aspect-ratio:1;background:#fffaba;box-shadow:0 0 7px 3px #ffbc23;border-radius:50%;animation:twinkle .31s alternate infinite}
+@keyframes twinkle {to{scale:.45;opacity:.48}}
+.prize {gap:.45em;font-size:.84em;color:#ffef95;margin:.65em 0 .25em}
+.prize :is(svg,.liveArt) {width:3.4em}
+#treasures {gap:2vw;width:min(90vw,68vh,680px);text-align:center}
+#treasures>div {width:30%;font-size:.77em;color:#ffe787}
+#treasures svg {height:min(12vh,16vw);width:100%;filter:drop-shadow(0 2px 6px #ffe58788)}
+#treasures span {gap:.36em}
+#treasures .locked svg {filter:brightness(.3) saturate(.4);opacity:.63}
+.stats .goldPearl {margin-left:.5em}
+.reefPage:has(#treasures) {gap:2.5vh;padding:2vh 0}
+@media(max-aspect-ratio:4/5) {
+  #sea.rescue {grid-template-rows:26% 55% 19%}
+  .rescue #brand {justify-content:center;gap:1vh}
+  .summary {gap:.36em}
+  .summary #budget,.summary #level {font-size:clamp(14px,4.35vw,22px)}
+  #goal {font-size:min(4.85vw,3.5vh);padding:.32em .66em}
+  #wallet {position:absolute;top:105%;font-size:14px;left:45%;transform:translateX(-50%);padding:.24em .44em}
+  #wallet span {display:inline}
+  .rescue footer {margin-top:0;align-self:center}
+  #treasures + #shoal {gap:1vh 2vw}
+}
+@media(max-aspect-ratio:4/5) and (max-height:680px) {
+  .rescue #brand {justify-content:flex-end;padding-bottom:1vh}
+  .rescue #brand img {max-height:10vh}
+}
+@media(max-height:490px) {
+  #sea.rescue {grid-template-rows:23% 57% 20%}
+  .rescue #brand,.rescue #brand:has(#budget:not(:empty)) {flex-direction:column;gap:1vh}
+  .rescue #reef {width:var(--button);padding:0}
+  .rescue #reef>span {display:none}
+  #wallet {position:absolute;top:105%;left:0;font-size:14px}
+  .rescue #goal {font-size:clamp(14px,4.7vh,20px);padding:.16em .6em}
+  .summary #level,.summary #budget {font-size:clamp(13px,4.6vh,19px)}
+  .summary {gap:.4em}
+  .rescue #hint {font-size:clamp(14px,4.5vh,19px)}
+  #treasures + #shoal {gap:1vh 2vw}
+  .result .prize {margin:.3em 0}
+  .result .prize :is(svg,.liveArt) {width:2.6em}
+}
+/* Lagoon playtest */
+.lagoon [data-world="1"] #scene {
+  background:radial-gradient(ellipse at 38% 8%,#adfff94d,transparent 58%),
+    linear-gradient(180deg,#00b5f533,#0057bf66 74%,#00488d35)
+}
+.lagoon .distant {
+  position:absolute;left:8%;top:26%;width:min(17vw,34vh);opacity:.43;
+  animation:schoolDrift 11s ease-in-out infinite alternate
+}
+.lagoon [data-world="2"] .distant {top:20%;left:77%;scale:-1 1;--away:-4vw}
+/* Chrome cannot hand "rotate" or "translate" of an <svg> to the compositor, only "transform".
+   With those, slow scenery would recalculate styles on every frame of the whole game. */
+@keyframes schoolDrift {to{transform:translate(var(--away,4vw),-3vh)}}
+.lagoon .edge {transform-origin:center bottom;animation:sway 6s ease-in-out infinite alternate}
+.lagoon .edge.right {animation-delay:-3s}
+.lagoon #hint .goldPearl { vertical-align:-.08em; margin-right:.14em }
+.lagoon #goal { font-size:clamp(16px,min(3.55vh,5.1vw),39px) }
+.lagoon #combo {top:auto;bottom:-13%;translate:-50% 0;rotate:0;font-size:min(4vh,6vw);z-index:2}
+.lagoon #pool:has(#combo:not(:empty)) + footer #hint {opacity:0}
+.lagoon .bubble.rising::before {
+  content:"";position:absolute;inset:50% 21% -44%;border-radius:50%;
+  background:linear-gradient(#fffbe7c9,transparent);filter:blur(.12em);pointer-events:none;
+}
+.lagoon .goldPearl.flying {
+  position:absolute;z-index:8;width:42px;margin:-21px;pointer-events:none;
+  filter:drop-shadow(0 0 10px #ffe655)
+}
+.lagoon .fish svg {width:var(--animal-size)}
+.lagoon .fish.whale svg,.lagoon .fish.dolphin svg,.lagoon .fish.ray svg {width:106%}
+.lagoon .fish.seahorse svg,.lagoon .fish.jelly svg {width:88%}
+.lagoon .fish {grid-template-columns:minmax(0,1fr)}
+.lagoon .result #review {margin-top:.65em}
+.lagoon .result p {color:#b6faff;margin-bottom:.3em}
+.lagoon .reefPage {isolation:isolate}
+.lagoon .coral {
+  position:absolute;bottom:-1%;translate:-50% 0;z-index:-1;
+  transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite alternate;
+  filter:drop-shadow(0 4px 4px #00104966)
+}
+.lagoon .coral:nth-child(odd) {--flip:scaleX(-1);transform:var(--flip)}
+@keyframes sway {from{transform:rotate(-4deg) var(--flip,)}to{transform:rotate(5deg) var(--flip,)}}
+.lagoon #treasures>div {font-size:clamp(14px,min(2.8vh,4vw),25px)}
+.lagoon #treasures>div:not(.locked) svg {animation:bob 3s ease-in-out infinite alternate}
+.lagoon #treasures .locked svg {opacity:.85}
+.lagoon #shoal {
+  position:relative;width:min(95vw,165vh);height:44vh;max-height:49%;
+  margin:1.6vh auto;isolation:isolate;text-align:center
+}
+.resident {
+  position:absolute;translate:-50% -50%;width:min(var(--w),var(--h));left:var(--x);top:var(--y);
+  filter:drop-shadow(0 4px 4px #00133c66);
+  animation:cruise var(--speed,9s) var(--phase) ease-in-out infinite,
+    turn var(--speed,9s) var(--phase) steps(1) infinite
+}
+.resident>svg {width:100%}
+.resident.goldfish {--x:15%;--y:18%;--w:20%;--h:16vh;--speed:7s}
+.resident.puffer {--x:85%;--y:50%;--w:13%;--h:11vh}
+.resident.turtle {--x:73%;--y:81%;--w:27%;--h:23vh;--speed:12s}
+.resident.turtle>svg {max-height:14vh}
+.resident.octopus {--x:15%;--y:84%;--w:15%;--h:12vh}
+.resident.jelly {--x:68%;--y:18%;--w:15%;--h:13vh;--speed:10s}
+.resident.dolphin {--x:47%;--y:52%;--w:20%;--h:17vh;--speed:6s}
+.resident.crab {--x:40%;--y:82%;--w:14%;--h:11vh}
+.resident.ray {--x:87%;--y:18%;--w:16%;--h:14vh}
+.resident.seahorse {--x:17%;--y:51%;--w:13%;--h:11vh}
+.resident.whale {--x:43%;--y:17%;--w:27%;--h:24vh;--speed:14s}
+.resident.whale>svg {max-height:15vh}
+@keyframes cruise {
+  0%,100% {margin-left:max(-3.5vw,-6vh);margin-top:-.6vh;rotate:-4deg}
+  50% {margin-left:min(3.5vw,6vh);margin-top:.6vh;rotate:4deg}
+}
+@keyframes turn {0%,100% {scale:1 1} 50% {scale:-1 1}}
+.resident:is(.jelly,.octopus,.crab,.seahorse) {animation:bob 3.8s var(--phase) ease-in-out alternate infinite}
+.pod,.hatchlings,.school,.royal {display:inline-block;position:relative;width:100%;aspect-ratio:1.88;vertical-align:middle}
+:is(.pod,.hatchlings,.school,.royal)>* {position:absolute;width:72%;right:0;bottom:0;animation:bob 2.4s ease-in-out infinite alternate}
+.pod>:nth-child(2) {width:36%;right:65%;bottom:-6%;animation-delay:-1s}
+:is(.hatchlings,.school)>* {width:49%;bottom:14%}
+:is(.hatchlings,.school)>:nth-child(2) {right:44%;width:43%;bottom:42%;animation-delay:-1.6s}
+:is(.hatchlings,.school)>:nth-child(3) {right:55%;width:40%;bottom:-12%;animation-delay:-.8s}
+.royal {aspect-ratio:1}
+.royal>* {width:100%;filter:drop-shadow(0 0 .22em #ffcd4e)}
+.royal svg.crown {width:39%;bottom:74%;right:27%}
+.rare {display:inline-block;width:100%;aspect-ratio:1.2;vertical-align:middle}
+.rare>* {height:100%;width:100%;filter:drop-shadow(0 0 .22em #77fbff);animation:bob 2.8s ease-in-out infinite alternate}
+.discovery .arrival .rare {width:4.7em;animation:meet 1s ease-out both}
+.reefActions {display:flex;align-items:center;justify-content:center;gap:.55em}
+.lagoon .reefActions button {width:auto;min-width:7.7em;font-size:clamp(15px,min(4.45vw,3.8vh),30px);margin:0;padding:0 .64em}
+.lagoon #shoal.gallery {display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:1vh 0;width:min(96vw,128vh);height:44vh}
+.gallery>div {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
+.gallery b {font-size:clamp(11px,min(2.4vh,3vw),24px);max-width:95%}
+.gallery .locked>span {filter:brightness(.28) saturate(.35)}
+.gallery .earned b {color:#fff3ac}
+.gallery>div>span {width:min(14vw,15vh)}
+.gallery>div>.pod,.gallery>div>.hatchlings {width:min(16vw,20vh)}
+@media(max-height:490px) {
+  .lagoon .discovery .arrival .rare {width:2.9em}
+  .lagoon .reefPage:has(.gallery) #treasures {display:none}
+  .lagoon #shoal.gallery {width:min(96vw,184vh);height:54vh;max-height:54vh}
+  .gallery>div>span {width:min(13vw,14vh)}
+  .gallery b {max-width:100%}
+  .lagoon .reefActions button {min-height:34px}
+}
+.upcoming {display:flex;align-items:center;justify-content:center;gap:.65em;font-size:.74em;color:#b1faff;margin-top:.85em}
+.upcoming>span {width:3.3em;flex:none;filter:brightness(.46) saturate(.8) drop-shadow(0 0 .15em #57d9ef)}
+.upcoming .royal {width:2em}
+#hint .pod {width:3em;margin-right:.45em;filter:drop-shadow(0 0 6px #9ffcff)}
+.discovery .arrival {
+  display:grid;place-items:center;position:relative;height:4.2em;margin-bottom:.5em;
+  background:radial-gradient(closest-side,#75fffba6,transparent)
+}
+.arrival>span {width:7.6em;filter:drop-shadow(0 0 .17em #92ffff)}
+.arrival .royal {width:4.2em}
+.arrival .pod>:first-child {animation:meet 1.25s ease-out both}
+.arrival .pod>:nth-child(2) {animation:catchUp 1.5s ease-in-out both}
+.arrival .hatchlings {animation:catchUp 1.25s ease-in-out both}
+@keyframes meet {from {transform:translate(120%,-20%) rotate(-12deg);opacity:0}to{transform:translate(0,0)}}
+@keyframes catchUp {from {transform:translate(-130%,20%) rotate(9deg);opacity:0}to{transform:translate(0,0)}}
+.discovery h1 {font-size:1.37em;margin-bottom:.16em}
+.welcome {color:#fff59a;font-size:.84em}
+.discovery .stars {margin:.7em auto .3em;width:69%}
+.discovery #next {font-size:.77em}
+@media (max-width:520px), (max-height:490px) {
+  .lagoon .summary {gap:.4em}
+  .lagoon .summary #level,.lagoon .summary #budget {font-size:clamp(13px,min(4.2vw,4.6vh),19px)}
+  .lagoon #goal {font-size:min(4.8vw,4.4vh)}
+  .lagoon #hint {font-size:clamp(14px,min(4.6vw,4.6vh),21px)}
+  .lagoon .pages {font-size:.85em}
+  .lagoon #shoal {height:min(43vh,75vw)}
+}
+@media(max-height:490px) {
+  .lagoon .pages {width:72%;margin:0 auto .5em}
+  .lagoon .discovery .arrival {height:2.5em;margin-bottom:.18em}
+  .discovery .arrival>span {width:4.4em}
+  .discovery .arrival .royal {width:2.45em}
+  .discovery .stars {width:48%;margin:.3em auto}
+  .discovery .welcome {font-size:.75em}
+  .lagoon .result #review {margin-top:.26em}
+  .lagoon .reefPage:has(#treasures) {gap:1vh}
+  .lagoon #shoal {margin:.6vh auto}
+  .lagoon #treasures {width:min(70vw,86vh)}
+  .lagoon #treasures>div {font-size:clamp(11px,3.8vh,16px)}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+  #finger::before {opacity:.85}
+  .lit .orb {outline:3px solid #fff9bc;outline-offset:-2px}
+
+}

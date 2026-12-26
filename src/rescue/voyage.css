@@ -1,0 +1,299 @@
+#game.still *,#game.still *::before,#game.still *::after {animation:none!important;transition:none!important}
+#game.still .visitor {display:none}
+.lagoon .fish:has(.swimBody):not(.golden) {filter:none}
+.swimBody {position:relative;width:var(--animal-size);animation:bob 2.8s var(--phase) ease-in-out alternate infinite}
+.left .swimBody {scale:-1 1}
+:is(.whale,.dolphin,.ray) .swimBody {width:106%}
+:is(.jelly,.seahorse) .swimBody {width:88%}
+.puffer .swimBody {animation:puff 2.8s var(--phase) ease-in-out infinite}
+.dolphin.escaping .swimBody {animation:leap .9s ease-in-out}
+.jelly .swimBody {animation:float 2.1s var(--phase) ease-in-out infinite}
+.whale .swimBody {animation-duration:4.2s}
+.swimBody>span {position:absolute;left:0;width:100%;background-repeat:no-repeat;background-size:1000% 1000%;transform-box:border-box}
+.swimBody>span:first-child {translate:0 .55vh}
+.lagoon :is(.swimmer,.returning) .swimBody {display:block;width:100%;animation:none}
+dialog.aquarium::backdrop {backdrop-filter:none;background:none}
+@media (pointer:coarse) {
+  .lagoon dialog::backdrop {backdrop-filter:none}
+  .lagoon .orb::before {animation:none}
+  .lagoon :is(#board,#glowGrid) .orb {transform:translateZ(0)}
+  .lagoon #glowGrid .orb {filter:none}
+  .lagoon .orb svg,.lagoon .wakeLight,.lagoon .swimmer,.lagoon #glowGrid {filter:none}
+  .lagoon .bubble.rising::before {filter:none;opacity:.5}
+  .mobileArt :is(.swimBody,.swimBody>span,#drift i,.fish,.edge,.distant,.frond,.floating),
+  .mobileArt #sea::before {will-change:transform,opacity}
+  .mobileArt #board,.mobileArt #board :is(.bubble,.fish) {contain:layout style}
+  .mobileArt #board .orb {transform:none}
+  /* The four rows are the original mobile orbs, including their highlights,
+     symbols and shadow margins. Animate the button and its glow as before. */
+  .lagoon #board[data-style="35"] {--orb-row:33.333333%}
+  .lagoon #board[data-style="65"] {--orb-row:66.666667%}
+  .lagoon #glowGrid {--orb-row:100%}
+  .lagoon .bubble.B {--orb-col:25%}
+  .lagoon .bubble.Y {--orb-col:50%}
+  .lagoon .bubble.V {--orb-col:75%}
+  .lagoon .bubble.G {--orb-col:100%}
+  .mobileArt :is(#board,#glowGrid) .bubble:not(.power) .orb {
+    background:none;border:none;box-shadow:none;
+  }
+  .mobileArt :is(#board,#glowGrid) .bubble:not(.power) .orb::before {
+    inset:-19.3%;border-radius:0;transform:none;
+    background-position:var(--orb-col,0%) var(--orb-row,0%);
+    background-size:500% 400%;
+    background-repeat:no-repeat;
+  }
+  .mobileArt :is(#board,#glowGrid) .bubble:not(.power) .orb::after,
+  .mobileArt :is(#board,#glowGrid) .bubble:not(.power) .orb svg {display:none}
+}
+/* Stacked parts of one drawing. Their shadow is already painted in. */
+#game .liveArt {position:relative;display:block;filter:none}
+#game :is(.arrival,.upcoming) :is(.pod,.hatchlings,.royal)>.liveArt {position:absolute}
+#game :is(.arrival,.upcoming) .royal>.liveArt {filter:drop-shadow(0 0 .22em #ffcd4e)}
+#game :is(.arrival,.upcoming) .rare>.liveArt {filter:drop-shadow(0 0 .22em #77fbff)}
+#game .liveArt>svg {position:absolute;inset:0;width:100%;height:100%;filter:none;rotate:none;overflow:visible}
+#game .liveArt>:is(.tail,.fin,.eye,.tendrils,.shine) {will-change:transform,opacity}
+#game .liveArt>.landmark {position:relative;display:block}
+/* Movements given in drawing units, as shares of the drawing's height. */
+#openChest .liveArt {width:100%;--lift:-18.889%;--drop:22.222%}
+.mobileArt #openChest,.mobileArt #loot,.mobileArt #loot .bigShark {filter:none}
+.mobileArt .chestContent :is(#openChest,.lid,.lock,#loot) {will-change:transform,opacity}
+.mobileArt .chestContent[inert] > * {opacity:.004}
+.mobileArt .chestContent[inert] #openChest {animation:none}
+.mobileArt .chestContent[inert] #loot * {animation-play-state:paused}
+.mobileArt .chest.priming:not(.opened) #openChest {opacity:.004;animation:none}
+.mobileArt .chest.priming .lock {animation-play-state:paused}
+.flare {opacity:.003;will-change:opacity}
+.opened .flare {opacity:1}
+.flare path {filter:drop-shadow(0 0 18px #ffef64)}
+.shine {animation:glimmer 2s ease-in-out alternate infinite}
+.shine g {filter:drop-shadow(0 0 5px #fffdbc) brightness(1.45)}
+@keyframes glimmer {from{opacity:0}to{opacity:1}}
+.mobileArt .visitor {filter:none}
+.mobileArt .visitor:not(.revealed) .liveArt>svg>* {filter:brightness(.18) blur(2px)}
+/* Keep the still scenery in the same layer as the background. The tide moves above
+   it, dimmed by what the tint would have covered. */
+.mobileArt #scene {z-index:-2}
+.mobileArt #sea::before {
+  background:radial-gradient(ellipse at 50% 50%, rgb(5 217 235 / calc(.133*var(--clear))) 0%, transparent 57%),
+    linear-gradient(104deg, transparent 26%, rgb(144 255 255 / calc(.035*var(--clear))) 33%, transparent 40%, rgb(144 255 255 / calc(.035*var(--clear))) 61%, transparent 67%);
+}
+/* The soft shadows of "dialog" in style.css, saved as a picture (32px is 1em). Blurring
+   them keeps the phone's GPU busy for several frames when a dialog opens. #drift only
+   loads the picture early: a late one, or one over 512 KB unpacked, would make Chrome
+   draw the whole dialog twice. For the same reason, do not put the url in a variable. */
+.mobileArt #drift,.mobileArt dialog:not(.aquarium) {border-image:url('./dialog.webp?inline') 160 / 0}
+.mobileArt dialog:not(.aquarium) {
+  border-image-width:5em;border-image-outset:2.8125em;
+  background:var(--fill),linear-gradient(var(--edge) 0 0);background-clip:padding-box,padding-box,border-box;
+  box-shadow:0 .23em 0 #023259;
+}
+/* These dialogs cover the whole screen. Do not draw the board underneath. */
+.mobileArt:has(dialog.aquarium[open]) #sea {opacity:0;will-change:opacity}
+.mobileArt:has(dialog.returningToSea[open]) #sea {opacity:.003}
+.mobileArt:has(dialog.returningToSea:not(.returningControls)[open]) #sea :is(#scene,footer) {opacity:0}
+.mobileArt dialog.result {--surfaceStart:.004;will-change:transform,opacity}
+.mobileArt:has(dialog.result[open]:not(.winHold)) #sea {will-change:opacity}
+.mobileArt dialog.winHold {position:fixed;inset:0;z-index:50}
+.mobileArt:has(dialog.winHold[open]:not(.priming))::after {
+  content:"";position:absolute;inset:0;z-index:49;background:#00153669
+}
+.mobileArt dialog.result :is(.stars,.prize,.upcoming,.crest,.arrival) {will-change:transform}
+.mobileArt .waitingForStars :is(.stars,.prize),.mobileArt .waitingForArt :is(.arrival,.crest,.upcoming) {visibility:hidden}
+.mobileArt dialog.result.priming {pointer-events:none}
+.mobileArt dialog.result.priming,.mobileArt dialog.result.priming * {animation-play-state:paused}
+.mobileArt dialog.result.priming .gold {will-change:transform}
+/* A discovery enters from outside the card's clip. Paint it inside while paused. */
+.mobileArt dialog.result.priming .arrival :is(.rare,.hatchlings,.pod>.liveArt) {animation-delay:-2s}
+/* A new line of text or a dimmed button must not repaint the logo and shadows around it. */
+.mobileArt :is(#level,#budget,#goal,#hint,#combo) {will-change:transform}
+.mobileArt #sea button:not(.bubble) {will-change:opacity,transform}
+/* The board canvas replaces the artwork inside each button and swimmer. */
+.stage {position:absolute;pointer-events:none}
+#game:not(.painted) :is(#board,#glowGrid)>.stage {visibility:hidden}
+.painted :is(#board,#glowGrid) .bubble>:not(#finger),.painted #board .fish,
+.painted :is(#board,#glowGrid) .bubble::before,.painted :is(#board,#glowGrid) .bubble::after {display:none}
+.painted #sea:has(#board>.stage)::before,.painted #board:has(>.stage)::before {display:none}
+.painted #glowGrid .bubble {box-shadow:none}
+.painted .diveContent>:not(#glowGrid) {position:relative;z-index:1}
+dialog>.stage {z-index:6}
+.chainHalo {
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 2px #fff,0 0 15px 4px #fffbd4;
+}
+#game.still .lit .orb {outline:3px solid #fff9bc;outline-offset:-2px}
+#explore,#reefAwards {position:absolute;left:var(--space);top:calc(var(--space) + var(--button)*1.2);z-index:3}
+#explore[hidden] {display:none}
+#explore :is(svg,.liveArt),#reefAwards svg {width:75%}
+#explore.unclaimed {border-color:#ffdb58;box-shadow:0 0 .65em #ffdd6d9c,inset 0 -3px 4px #031b45}
+#explore.unclaimed>* {animation:bob 1.8s ease-in-out infinite alternate}
+#help[aria-busy] svg {animation:pulseHint .32s ease-in-out infinite alternate}
+@keyframes pulseHint {to{scale:.77;opacity:.62}}
+#reefAwards {top:var(--space)}
+.lagoon .options {width:min(92vw,18em);font-size:clamp(16px,min(5vw,3.55vh),30px)}
+.lagoon .options button {font-size:.93em;margin:.48em 0 0;padding:0 .7em;min-height:42px}
+.options .setting>svg:last-child {margin-left:auto}
+.options .setting small {margin-left:auto;color:#ffe680}
+.extras .setting:disabled,.extras .primary:disabled {opacity:.78;filter:saturate(.34)}
+.extras .setting svg:first-child {width:1.75em}
+.extras .primary svg {width:1.6em}
+.settings label {display:flex;align-items:center;justify-content:space-between;font-size:.86em;gap:.45em;margin:.7em 0}
+.settings input {accent-color:#ffc522;cursor:pointer;margin:0}
+.settings [type=range] {width:6em;min-width:0;flex:1;height:1.8em}
+.settings [type=checkbox] {width:1.35em;height:1.35em}
+.settings output {min-width:2.5em;font-size:.88em;color:#ffefb0;text-align:right}
+.settings select {font:inherit;background:#043669;color:white;border:1px solid #6befff;border-radius:.72em;padding:.35em .6em}
+.settings .primary {margin:.3em 0}
+.lagoon .discovery:has(#keepGoing) {font-size:clamp(15px,min(4.8vw,3.4vh),32px)}
+.lagoon .discovery:has(#keepGoing) button {font-size:.91em;margin:.4em 0 0}
+
+/* A continuous, two-row current across each of the ten regions. */
+.atlas {isolation:isolate}
+.mapSea {position:absolute;inset:0;z-index:-1;overflow:hidden;isolation:isolate;background:#00173835}
+.islands {
+  position:absolute;inset:max(2vh,env(safe-area-inset-top)) env(safe-area-inset-right) max(2vh,env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh;
+}
+.region {display:flex;align-items:center;justify-content:space-between;width:min(87vw,84vh,780px)}
+.region .round,.atlas #close {width:var(--button);height:var(--button);flex:none}
+.region h1 {margin:.08em 0 0;font-size:clamp(20px,min(6vw,5.6vh),54px)}
+.region small {color:#b4fffb;font-size:max(13px,.8em)}
+.pathway {
+  position:relative;width:min(94vw,148vh,1550px);height:min(53vh,72vw);flex-shrink:1;min-height:0;
+  --node:min(14vw,15vh,148px);isolation:isolate;
+}
+.pathway::before {content:"";position:absolute;inset:-10% -8%;background:radial-gradient(closest-side,#001c41c7 40%,transparent)}
+.pathway>svg {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:1.05;filter:drop-shadow(0 3px 3px #002042)}
+.pathway button {
+  position:absolute;translate:-50% -50%;width:var(--node);height:var(--node);min-height:0;border-radius:50%;
+  display:flex;flex-direction:column;gap:0;isolation:isolate;font-size:calc(var(--node)*.35);font-weight:700;
+  background:radial-gradient(ellipse at 42% 0,#80fff4,#08bacc 34%,#0751a3 80%);
+  border:.09em solid #94ffff;box-shadow:inset 0 .12em .08em #fff7,inset 0 -.19em .07em #052d77,0 .16em 0 #031e46,0 .4em .5em #000e365c;
+}
+.pathway button:disabled {
+  opacity:1;color:#c7e9f9;border-color:#497ca1;background:linear-gradient(#154367,#042340);
+  box-shadow:inset 0 .14em .14em #0d253e,0 .15em .22em #00132f66;
+}
+.pathway .padlock {width:.7em;height:.79em;margin-top:.04em}
+.pathway [aria-current] {background:linear-gradient(#fff092,#fca31a 55%,#ed6f14);border-color:#fff9b7;box-shadow:0 0 .8em #ffdf71,inset 0 -.2em #cd5414,0 .16em #6b2e39}
+.pathway .stars {margin:.06em 0 0;width:76%;gap:0}
+.pathway .stars span {width:33%;filter:none}
+.pathway .stars span:empty {
+  aspect-ratio:1;background:linear-gradient(#fff6a1,#ffce28 45%,#ff8e1e);
+  clip-path:polygon(50% 1%,65% 32%,100% 37%,74% 62%,81% 98%,50% 81%,19% 98%,26% 62%,0 37%,35% 32%);
+}
+.pathway .stars .empty:empty {background:#133757}
+.pathway .stars svg {width:100%}
+.pathway .goldPearl {position:absolute;bottom:0;right:-7%;font-size:.66em}
+.pathway .perfectCrown {position:absolute;width:53%;top:-23%;rotate:-8deg;filter:drop-shadow(0 .08em .08em #192956aa)}
+.mapChest {position:absolute;width:85%;top:-52%;right:-26%;rotate:11deg;filter:drop-shadow(0 .12em .14em #0f123e)}
+.mapChest svg {width:100%}
+.landfall {display:flex;align-items:center;gap:.85em;font-size:clamp(15px,min(4.8vw,3.7vh),34px);color:#fff3aa}
+.landfall small {display:block;font-size:.79em;margin-top:.3em;color:white}
+.landfall>span {width:min(20vw,15vh);filter:brightness(.2) drop-shadow(0 0 .26em #64efff);flex:none}
+.landfall>.royal {width:min(14vw,10vh)}
+.landfall.found>span {filter:drop-shadow(0 0 .3em #ffdf6e)}
+@media(max-aspect-ratio:4/5) {
+  .islands {gap:4vh}
+  .pathway {height:45vh;--node:15.1vw}
+  .pathway>svg {stroke-width:1.55}
+  .landfall {width:92%;justify-content:center}
+}
+
+.medalToast {
+  position:absolute;z-index:8;pointer-events:none;left:50%;top:3%;translate:-50% 0;
+  display:flex;align-items:center;justify-content:center;gap:.5em;max-width:90%;font:700 clamp(15px,min(4.6vw,3.4vh),32px)/1.1 Fredoka,sans-serif;
+  padding:.42em .86em;border-radius:1.55em;background:linear-gradient(#196587,#042354);border:2px solid #ffe282;
+  color:#fff9bb;box-shadow:0 .25em .6em #0004,0 0 1em #ffe56f55;
+}
+.medalToast svg {width:1.45em;flex:none}
+.lagoon .trophies {overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#04456573,#000e3da6),var(--art) center / cover}
+.cabinet {width:min(94vw,34em);margin:auto;padding:2.6em .2em 1.6em}
+.cabinet h1 {font-size:1.42em}
+.cabinet h2 {font-size:1.02em;color:#fff4ab;margin:1em 0 .6em}
+.badges {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48em}
+.badges>div {
+  display:flex;align-items:center;gap:.65em;text-align:left;background:#00254bdc;border-radius:1em;
+  border:1px solid #3282a3;padding:.68em;font-size:clamp(15px,min(2.6vw,2.8vh),24px);
+}
+.badges svg {width:1.78em;flex:none}
+.badges b {margin-left:auto;font-size:.78em;color:#a8e8ff}
+.badges small {display:block;color:#ceffff;margin-top:.28em;font-size:.82em}
+.badges .won {border-color:#ffde78;color:#ffed93}
+.secretList,.shellList {display:flex;align-items:end;justify-content:center;gap:1em}
+.secretList>div {width:30%;font-size:.77em}
+.secretFish {display:inline-block;width:100%;position:relative}
+.secretList .secretFish {width:min(19vw,7.3em);display:block;margin:1em auto .6em}
+.secretFish svg:first-child {width:100%;filter:hue-rotate(var(--hue)) drop-shadow(0 0 .25em #7ff)}
+.secretFish .perfectCrown {position:absolute;top:-18%;right:22%;width:31%;rotate:7deg}
+.mystery svg,.mystery .secretFish svg:first-child {filter:brightness(.24) saturate(.5)}
+.shellList {gap:.4em;font-size:.85em}
+.keepsake {display:block;filter:hue-rotate(var(--hue));width:min(10vw,3em);margin:0 auto .32em}
+.unwrap .keepsake {width:6em;animation:liftShell .82s cubic-bezier(.15,.83,.3,1.35) both}
+@keyframes liftShell {from{opacity:0;scale:.26;rotate:-18deg}to{opacity:1;scale:1;rotate:0deg}}
+.gift strong {color:#fff09e}
+.cabinet .primary {margin:1em auto 0;width:10em}
+@media(max-width:600px) {.badges {grid-template-columns:1fr}}
+
+/* Short looping examples reuse the board's bubbles and tap gesture. */
+.manual .example {
+  display:flex;align-items:center;justify-content:center;position:relative;--size:min(14vw,10vh,96px);
+  height:calc(var(--size)*2.1);margin-top:.7em;
+}
+.example .bubble {position:relative;animation:demoPop 3.3s ease-in-out infinite}
+.example .pointer {position:absolute;width:calc(var(--size)*.82);top:50%;left:47%;z-index:2;animation:tapExample 3.3s ease-in-out infinite}
+.example.box>svg {height:100%}
+.example.rise .bubble:last-child {animation-name:demoRise}
+.example.twice .bubble::after {animation:thaw 3.3s infinite}
+.example.twice .pointer {animation:doubleTap 3.3s infinite}
+.example.shine .orb {filter:drop-shadow(0 0 .1em var(--solid))}
+.example.friends .goldPearl {position:absolute;animation:awardPearl 3.3s infinite}
+.exampleFriends {display:flex;width:calc(var(--size)*1.6);position:absolute;top:69%;animation:freePair 3.3s infinite}
+.exampleFriends svg {width:50%}
+.manual p {min-height:3.54em;margin:.85em 0}
+@keyframes demoPop {0%,53%{scale:1;opacity:1}59%{scale:1.12}67%,93%{scale:.1;opacity:0}}
+@keyframes demoRise {0%,15%{translate:0 85%}42%,53%{translate:0 0;scale:1;opacity:1}59%{scale:1.12}67%,93%{scale:.1;opacity:0}}
+@keyframes tapExample {0%,15%,80%,100%{translate:45% 28%;opacity:0}40%{translate:0 0;opacity:1}52%{scale:.78}68%{scale:1;opacity:0}}
+@keyframes doubleTap {0%,36%,44%,64%{scale:1}26%,52%{scale:.72}72%,100%{opacity:0}}
+@keyframes thaw {0%,26%,97%{opacity:1}32%,92%{opacity:0}}
+@keyframes freePair {0%,52%{translate:0 0;opacity:1}80%,100%{translate:0 -170%;opacity:0}}
+@keyframes awardPearl {0%,62%,98%,100%{scale:0}75%,93%{scale:1.6}}
+
+@media(max-height:550px) and (min-aspect-ratio:5/4) {
+  /* Move controls to the sides so the whole height is available for tapping. */
+  .lagoon #sea.rescue {display:grid;grid-template:100% / 23% 54% 23%}
+  .lagoon #sea header {position:static;align-items:center;padding:0 .2em}
+  .lagoon #sea #brand {flex-direction:column;width:100%;gap:2vh}
+  .lagoon #sea #brand img {height:auto;width:min(20vw,38vh)}
+  .lagoon #sea #brand .summary {flex-direction:column;gap:1.7vh}
+  .lagoon #sea #brand .summary>* {font-size:clamp(13px,min(3vw,4.7vh),21px);text-align:center}
+  .lagoon #sea #goal {font-size:clamp(13px,min(2.6vw,4.4vh),20px);margin-top:0;text-align:center;padding:.3em .44em}
+  .lagoon #sea #reef {padding:0;width:var(--button)}
+  .lagoon #sea #reef>span,.lagoon #sea #wallet {display:none}
+  #explore {top:var(--space);left:calc(var(--space) + var(--button)*1.22)}
+  .lagoon #sea #pool {height:96%;align-self:center}
+  .lagoon #sea footer {width:100%;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;height:100%;padding:20% .38em 6%;justify-items:center}
+  .lagoon #sea #hint {grid-area:1/1/2/3;width:100%;font-size:clamp(14px,min(2.65vw,4.2vh),21px)}
+  .lagoon #sea #combo {top:50%;bottom:auto;left:121%;width:39%;translate:-50% -50%;white-space:normal;text-align:center;font-size:min(3vw,5vh)}
+  .region {width:min(63vw,116vh)}
+  .islands {gap:1.5vh}
+  .pathway {width:min(83vw,168vh);height:54vh;--node:min(14.5vh,12vw)}
+  .landfall>span {width:14vh}
+  .lagoon dialog.options {width:min(92vw,32em);padding:.6em;display:none}
+  .lagoon dialog.options[open] {display:grid;grid-template-columns:repeat(2,1fr);gap:.38em}
+  .lagoon dialog.options h1,.options #resume,.options button:last-child:nth-child(even) {grid-column:1/-1}
+  .lagoon dialog.options[open] button:nth-child(n) {width:100%;font-size:clamp(14px,4.55vh,20px);min-height:34px;margin:0;padding:0 .4em}
+  .lagoon dialog.options h1 {font-size:1.23em;margin:0}
+  .lagoon .manual {width:90vw}
+  .manual .example {--size:12vh;margin:0}
+  .manual p {min-height:0;margin:.3em 0}
+  .manual .pages {margin:0}
+  .manual #resume {position:absolute;width:6em;right:5.2em;bottom:.6em}
+  .settings label {margin:.22em 0}
+}
+@media (max-aspect-ratio:13/10), (max-height:490px) {
+  .lagoon #wallet {display:none}
+}
+@media (max-aspect-ratio:4/5) {
+  .lagoon .rescue #brand img {max-width:42vw}
+  .lagoon .rescue #brand {padding-top:2.7vh}
+}
