@@ -56,6 +56,27 @@ async function verifySaves(browser) {
   assert.equal(await page.innerText('#level'),'Level 5 of 100')
   assert.deepEqual((await saved()).records.slice(0,4),[1,2,1,2])
 
+  // Completed records may have no replay from which to infer the edition.
+  for (const [edition,record,rating,expected] of [
+    [undefined,2,undefined,3], ['original',2,undefined,3], ['puzzle',3,undefined,2],
+    ['rising',3,undefined,3], ['lagoon2',3,undefined,3], ['original',2,1,1],
+  ]) {
+    const records = [], editions = [], ratings = []
+    records[5]=record
+    editions[5]=edition
+    ratings[5]=rating
+    await open(JSON.stringify({level:6,records,editions,ratings}))
+    assert.equal((await saved()).ratings[5],expected,`Level 6 rating for ${edition}`)
+  }
+
+  // Original level 5 has two friends. The second tap rescues both.
+  await open(JSON.stringify({level:4,runs:[[],[],[],[],[0]]}))
+  await page.click('#board [data-id="0"]')
+  assert.equal((await saved()).pearls[4],true)
+  await page.reload()
+  await page.waitForSelector('#level')
+  assert.equal((await saved()).pearls[4],true)
+
   for (const [edition,levels] of Object.entries({original:originalLevels,puzzle:previousLevels,rising:firstLagoonLevels,lagoon2:lagoonLevels})) {
     const i=25, {board,fish,giants}=levels[i]
     const legacy = edition==='original' || edition==='puzzle'
@@ -202,6 +223,9 @@ try {
   await page.tap('#next')
   await page.waitForSelector('.painted #board canvas')
   assert.match(await page.innerText('#level'), /Level 11 /)
+  for (const id of ['pause','guideBook','more','more','more']) await page.tap('#'+id)
+  assert.equal(await page.locator('.example.shine').evaluate(el=>getComputedStyle(el).animationName),'none')
+  for (const id of ['resume','resume']) await page.tap('#'+id)
   for (const id of ['pause','settings','reduce','resume','resume']) await page.tap('#'+id)
   await page.waitForSelector('#board canvas',{state:'hidden'})
   await page.waitForSelector('#board .orb')

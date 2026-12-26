@@ -100,7 +100,9 @@ async function openNoEngines(key, freeze) {
     setItem(k, next) {
       if (k !== key || readFailed) throw Error("Storage unavailable");
       const online = saves && !blocked && !conflict;
-      if (online && storage && !write(pendingKey, JSON.stringify({base: device}))) {
+      // During a conflict keep the original base across reopens, even as play continues.
+      const needsMarker = online || (conflict && !read(pendingKey));
+      if (needsMarker && storage && !write(pendingKey, JSON.stringify({base: device}))) {
         writeFailed = true;
         throw Error("Storage unavailable");
       }

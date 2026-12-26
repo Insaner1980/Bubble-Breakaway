@@ -22,7 +22,7 @@ Try a fresh daily puzzle, collect a surprise shell and unlock endless dives when
 
 ## How to play
 
-1. Tap or click two or more bubbles of the same color touching horizontally or vertically. Hold to see the group.
+1. Tap or click two or more bubbles of the same color touching horizontally or vertically. To preview the group, hover with the mouse or touch and hold for 0.3 seconds.
 2. Clear the bubbles above the animals to let them swim up. Rescue everyone within the move limit.
 3. Use the curved arrow to undo a move. The light bulb shows a hint. Find animated examples under Pause and How to play.
 
