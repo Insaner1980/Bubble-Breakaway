@@ -54,7 +54,8 @@ export const shark = `<svg viewBox="0 0 320 132" aria-hidden="true">
 // All vignettes share a 320 x 180 stage. Reuse the same animated characters as the board.
 function actor(art: string, x: number, y: number, w: number, flip = false) {
   const svg = art.slice(art.indexOf('<svg'),art.indexOf('</svg>')+6)
-  return `<g transform="translate(${flip?x+w:x} ${y}) scale(${(flip?-1:1)*w/96} ${w/96})">
+  const scale = w / Number(svg.match(/viewBox="0 0 (\d+) /)![1])
+  return `<g transform="translate(${flip?x+w:x} ${y}) scale(${flip?-scale:scale} ${scale})">
     <g class="floating" style="animation-delay:-${x%4}s">${svg.slice(svg.indexOf('>')+1,-6)}</g></g>`
 }
 const mound = `<ellipse cx="160" cy="151" rx="135" ry="22" fill="#001137" opacity=".44"/>

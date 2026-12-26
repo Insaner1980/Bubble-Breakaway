@@ -136,7 +136,7 @@ let bubbles = new Map<number, HTMLButtonElement>()
 const fish = new Map<number, HTMLElement>()
 let playable: Group[] = [], history: { board: Board; largest: number }[] = []
 let largest = 0, newPearl = false
-const target = () => side() ? 0 : levels[storage.level].bonus
+const target = () => side() ? 0 : legacy ? Math.min(2,level.fish.length) : levels[storage.level].bonus
 const taps = (i=storage.level) => voyage.mode==='journey'?storage.runs[i]:voyage[voyage.mode].run
 const pending = () => largest < target()
 function remember(id: number, saved: number[]) {

@@ -86,6 +86,22 @@ test('checkpoint requires a recovery marker before replacing the local save', as
   assert.equal((await open()).store.getItem('game'), 'B')
 })
 
+test('checkpoints after a restore conflict survive repeated reopens without replacing the device save', async () => {
+  const { sdk, open, calls } = player()
+  sdk.saves.value = 'A'
+  let game = await open()
+  sdk.saves.value = 'C'
+  assert.match(await game.backup(), /Two saves/)
+  for (const checkpoint of ['D', 'E']) {
+    game.store.setItem('game', checkpoint)
+    game = await open()
+    assert.equal(game.store.getItem('game'), checkpoint)
+    assert.match(await game.backup(), /Two saves/)
+    assert.equal(sdk.saves.value, 'C')
+  }
+  assert.deepEqual(calls, [])
+})
+
 for (const delayRead of [1, 2]) {
   test('a checkpoint during backup read ' + delayRead + ' is not a restore', async () => {
     const { sdk, open } = player()

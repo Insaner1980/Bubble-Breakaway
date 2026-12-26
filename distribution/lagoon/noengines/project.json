@@ -5,7 +5,7 @@
   "version": "2.0.0",
   "category": "Puzzle",
   "description": "A little turtle is one bubble away from open water. Tap two touching bubbles of the same color to set it free. As the other bubbles float up, three or more can meet and start a chain reaction. Save several friends with one tap to earn a golden pearl.\n\nExplore 100 puzzles across ten underwater regions. Open treasure chests, light up your reef and discover secret animals. Try a new daily challenge, collect a shell each day and unlock endless dives after the last level.",
-  "controls": "Tap or click a group of two or more matching bubbles. Hold to preview the group. Use the curved arrow to undo a move or the light bulb for a hint. Press U to undo, H for a hint or P to pause. Open How to play in the pause menu for animated tips.",
+  "controls": "Tap or click a group of two or more matching bubbles. To preview the group, hover with the mouse or touch and hold for 0.3 seconds. Use the curved arrow to undo a move or the light bulb for a hint. Press U to undo, H for a hint or P to pause. Open How to play in the pause menu for animated tips.",
   "license": "All rights reserved. Fredoka is distributed under the SIL Open Font License 1.1. See Fredoka-LICENSE.txt.",
   "cover": "cover.webp",
   "banner": "banner.webp",

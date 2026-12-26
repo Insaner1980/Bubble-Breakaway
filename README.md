@@ -2,7 +2,7 @@
 
 Finnvekin yhden pelaajan selainpeli. [Avaa Lagoon ilman verkkoyhteyttä](output/Bubble-Breakaway-Lagoon.html).
 
-Pelasta eläimet 100 kentässä napauttamalla vähintään kahta samanväristä, sivuiltaan koskettavaa kuplaa. Pidä ryhmää painettuna nähdäksesi sen ilman siirtoa. Nousevat vähintään kolmen kuplan ryhmät poksahtavat itsestään. U peruu siirron, H näyttää vihjeen ja P avaa taukovalikon. Oletuskieli on englanti. Asetuksissa valittu suomi säilyy tallennuksessa.
+Pelasta eläimet 100 kentässä napauttamalla vähintään kahta samanväristä, sivuiltaan koskettavaa kuplaa. Voit esikatsella ryhmää viemällä hiiren osoittimen sen päälle tai pitämällä sormea ryhmän päällä 0,3 sekuntia. Nousevat vähintään kolmen kuplan ryhmät poksahtavat itsestään. U peruu siirron, H näyttää vihjeen ja P avaa taukovalikon. Oletuskieli on englanti. Asetuksissa valittu suomi säilyy tallennuksessa.
 
 Päivän pulma ja lahja vaihtuvat keskiyöllä UTC-ajassa. Keskeneräinen pulma säilyy, kunnes se pelataan loppuun tai aloitetaan alusta. Kaikkien sadan kentän jälkeen avautuu loputon pelitila.
 

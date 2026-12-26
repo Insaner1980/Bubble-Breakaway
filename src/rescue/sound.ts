@@ -7,11 +7,11 @@ export function changeMusic(index: number) {
   beat = (index%8)*12
 }
 export function finale() {
-  if (!context || !song.gain.value) return
+  if (!context || !effects.gain.value) return
   const start = context.currentTime
   const notes = [50,57,62,69,74,78,81,86]
   notes.forEach((note,i) => {
-    tone(song,start+i*.087,hz(note),1.85,.055+i*.012)
+    tone(effects,start+i*.087,hz(note),1.85,.055+i*.012)
   })
 }
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)

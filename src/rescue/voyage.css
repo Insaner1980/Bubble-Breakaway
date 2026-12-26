@@ -65,8 +65,8 @@ dialog.aquarium::backdrop {backdrop-filter:none;background:none}
 .flare {opacity:.003;will-change:opacity}
 .opened .flare {opacity:1}
 .flare path {filter:drop-shadow(0 0 18px #ffef64)}
-.shine {animation:glimmer 2s ease-in-out alternate infinite}
-.shine g {filter:drop-shadow(0 0 5px #fffdbc) brightness(1.45)}
+.liveArt > .shine {animation:glimmer 2s ease-in-out alternate infinite}
+.liveArt > .shine g {filter:drop-shadow(0 0 5px #fffdbc) brightness(1.45)}
 @keyframes glimmer {from{opacity:0}to{opacity:1}}
 .mobileArt .visitor {filter:none}
 .mobileArt .visitor:not(.revealed) .liveArt>svg>* {filter:brightness(.18) blur(2px)}

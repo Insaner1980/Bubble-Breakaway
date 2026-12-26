@@ -275,7 +275,7 @@ The saved state contains taps instead of a serialized animation. Each tap is val
 
 The first Lagoon layouts differ at levels 24, 26, 27, 39, 43, 44, 45, 57, 65, 69 and 94. Without an explicit edition, an older unfinished run uses `puzzle` if `originalRuns[i]` is explicitly false, otherwise `original`. Starting an empty or restarted journey run selects the current edition. Never reinterpret old cell IDs on a revised board.
 
-Existing valid ratings survive changes in the optimal move count. Missing ratings are reconstructed using the earlier Lagoon target. Restore also derives earned treasures from records, bounds light counts to 1–5 on unlocked dives, and raises rescue and chain totals to at least the progress evidenced by completed boards and saved lights. Completed 10- and 30-level editions can continue at levels 11 and 31 respectively.
+Existing valid ratings survive changes in the optimal move count. Missing ratings use the optimal move count for the saved edition, even if the replay is empty. The same edition fallback applies to untagged records and unfinished runs. In original and puzzle runs, the pearl requires a joint rescue of two friends or the only friend on a single-animal board. Restore also derives earned treasures from records, bounds light counts to 1–5 on unlocked dives, and raises rescue and chain totals to at least the progress evidenced by completed boards and saved lights. Completed 10- and 30-level editions can continue at levels 11 and 31 respectively.
 
 ### Failure handling
 
@@ -363,7 +363,7 @@ Every new or revised puzzle should retain the following properties checked by [t
 
 ### Evidence and limits
 
-For this documentation snapshot, the current solver found a minimum-length pearl route on every journey board. Replaying the routes through the move resolver freed all 447 animals in 426 taps. All nine local No Engines bridge tests passed. Each of the six existing ZIPs was inspected in memory for its root page, referenced local entry assets, public artwork, font license and Lagoon content. The No Engines bridge matched the source bytes and its packaged metadata matched the Lagoon manifest apart from the generated file list.
+For this documentation snapshot, the current solver found a minimum-length pearl route on every journey board. Replaying the routes through the move resolver freed all 447 animals in 426 taps. All ten local No Engines bridge tests passed. Each of the six existing ZIPs was inspected in memory for its root page, referenced local entry assets, public artwork, font license and Lagoon content. The No Engines bridge matched the source bytes and its packaged metadata matched the Lagoon manifest apart from the generated file list.
 
 The bridge suite exercises recovery markers, import ownership and checkpoint-aware backup comparisons. A competing external restore between a device read and write remains a host-level timing question.
 

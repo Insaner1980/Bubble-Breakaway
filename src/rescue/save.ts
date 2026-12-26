@@ -48,11 +48,12 @@ export function openLagoon(host: Awaited<ReturnType<typeof platform>>) {
     storage.level = saved.level
     levels.forEach((level,i) => {
       const taps = saved.runs?.[i], record = saved.records?.[i]
+      const edition = saved.editions?.[i] ?? (saved.originalRuns?.[i] === false ? 'puzzle' : 'original')
+      const version = edition === 'original' || edition === 'puzzle' || edition === 'rising' ? edition : currentEdition
+      const layout = editions[version][i]
       // Replay unfinished games with their own boards, move limits and cascade rules.
       if (Array.isArray(taps) && taps.length) {
-        const edition = saved.editions?.[i] ?? (saved.originalRuns?.[i] === false ? 'puzzle' : 'original')
-        if (edition === 'original' || edition === 'puzzle' || edition === 'rising') storage.editions[i] = edition
-        const layout = editions[storage.editions[i]][i]
+        storage.editions[i] = version
         storage.runs[i] = taps.slice(0,layout.limit || 20)
       }
       const prior = firstLagoonLevels[i]
@@ -60,9 +61,9 @@ export function openLagoon(host: Awaited<ReturnType<typeof platform>>) {
       if (Number.isInteger(record) && record >= Math.min(level.best,prior.best,previousLevels[i].best) && record <= maxScore) {
         storage.records[i] = record
         storage.pearls[i] = saved.pearls?.[i] === true
-        // Old scores earned stars against the previous target, even when today's solution is shorter.
+        // Completed records can retain an edition even after the replay is cleared.
         const rating = saved.ratings?.[i]
-        storage.ratings[i] = [1,2,3].includes(rating) ? rating : stars(record,prior.best)
+        storage.ratings[i] = [1,2,3].includes(rating) ? rating : stars(record,layout.best)
       }
     })
     storage.sound = saved.sound !== false
