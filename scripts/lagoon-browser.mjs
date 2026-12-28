@@ -24,11 +24,17 @@ function reward(n) {
   }
 }
 
-async function verifySaves(browser) {
-  const page = await browser.newPage({reducedMotion:'reduce'})
+async function lagoonPage(browser, options) {
+  const page = await browser.newPage(options)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   await page.route('http://lagoon.test/', r => r.fulfill({contentType:'text/html', body:game}))
+  const saved = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  return {page, errors, saved}
+}
+
+async function verifySaves(browser) {
+  const {page, errors, saved} = await lagoonPage(browser,{reducedMotion:'reduce'})
   await page.addInitScript(k => {
     const read = Storage.prototype.getItem
     Storage.prototype.getItem = function(name) {
@@ -43,7 +49,6 @@ async function verifySaves(browser) {
     await page.waitForSelector('#game:not([inert]) #level')
   }
   await page.goto('http://lagoon.test/')
-  const saved = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   for (const raw of ['{','null','{"level":-1}','{"level":4,"runs":true}']) {
     await open(raw)
     await page.click('#sound')
@@ -119,14 +124,10 @@ async function verifySaves(browser) {
 const browser = await chromium.launch({channel:process.env.BROWSER || 'chrome',args:['--enable-unsafe-swiftshader']})
 try {
   await verifySaves(browser)
-  const page = await browser.newPage({viewport:{width:384,height:677}, hasTouch:true, isMobile:true})
-  const errors = []
-  page.on('pageerror', e => errors.push(e.message))
-  await page.route('http://lagoon.test/', r => r.fulfill({contentType:'text/html', body:game}))
+  const {page, errors, saved} = await lagoonPage(browser,{viewport:{width:384,height:677}, hasTouch:true, isMobile:true})
   await page.addInitScript(() => Object.defineProperty(navigator,'deviceMemory',{value:4}))
   await page.goto('http://lagoon.test/')
   await page.waitForSelector('#game:not([inert]) #finger')
-  const saved = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   const fresh = await saved()
   assert.equal(fresh.voyage.language,'en')
   assert.ok(!('attempts' in fresh))

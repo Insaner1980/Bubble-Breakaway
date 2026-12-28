@@ -682,7 +682,13 @@ function renderer(canvas:HTMLCanvasElement|OffscreenCanvas,sheets:Sheets) {
 
   return {
     frame,
-    run(list:Command[]){for(const c of list)(commands[c.do] as (c:Command)=>void)(c)},
+    run(list:Command[]){
+      for(const c of list){
+        if(typeof c?.do!=='string' || !Object.hasOwn(commands,c.do))continue
+        const execute=commands[c.do] as (c:Command)=>void
+        execute(c)
+      }
+    },
     look(next:View){
       view=next
       const w=Math.round(next.w*next.scale), h=Math.round(next.h*next.scale)
