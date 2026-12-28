@@ -16,12 +16,12 @@ function readBuild(dir) {
 }
 
 const web = readBuild('dist')
-for (const [dir, tag] of [
+for (const [dir, tag, sdk] of [
   ['dist', 'web'],
   ['dist', 'itch'],
   ['dist', 'coolmath'],
-  ['dist-gamepix', 'gamepix'],
-  ['dist-crazygames', 'crazygames'],
+  ['dist-gamepix', 'gamepix', 'https://integration.gamepix.com/sdk/v3/gamepix.sdk.js'],
+  ['dist-crazygames', 'crazygames', 'https://sdk.crazygames.com/crazygames-sdk-v3.js'],
 ]) {
   const files = dir === 'dist' ? Object.assign(Object.create(null),web) : readBuild(dir)
   if (tag === 'itch' || tag === 'coolmath') {
@@ -32,9 +32,9 @@ for (const [dir, tag] of [
     files['index.html'] = new TextEncoder().encode(html.replace('</head>', meta + '</head>'))
   }
   const code = Object.entries(files).filter(([k]) => /\.(html|js|css)$/.test(k))
-    .map(([, v]) => Buffer.from(v).toString()).join('')
-  assert.equal(code.includes('integration.gamepix.com'), tag === 'gamepix')
-  assert.equal(code.includes('sdk.crazygames.com'), tag === 'crazygames')
+    .map(([, v]) => Buffer.from(v).toString()).join('\n')
+  const references = code.split(/["'`\s]+/).filter(value => /integration\.gamepix\.com|sdk\.crazygames\.com/i.test(value))
+  assert.deepEqual(references, sdk ? [sdk] : [])
   const zip = 'bubble-breakaway-' + tag + '.zip'
   writeFileSync(zip, zipSync(files, { level: 9 }))
   const bytes = readFileSync(zip)

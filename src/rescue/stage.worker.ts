@@ -1,8 +1,20 @@
 import { engine, type Message } from './render.ts'
 
-const engines=new Map<number,(message:Message)=>void>()
-self.onmessage=({data:{id,message}}:MessageEvent<{id:number;message:Message}>)=>{
-  let send=engines.get(id)
-  if(!send)engines.set(id,send=engine(reply=>self.postMessage({id,reply})))
-  send(message)
+function stage(id:0|1) {
+  let send:ReturnType<typeof engine>|undefined
+  return (message:Message)=>{
+    if(!send){
+      if(!('open' in message))return
+      send=engine(reply=>self.postMessage({id,reply}))
+    }
+    send(message)
+  }
+}
+
+const board=stage(0)
+const confetti=stage(1)
+self.onmessage=({data}:MessageEvent<{id:number;message:Message}>)=>{
+  if(!data?.message || typeof data.message!=='object')return
+  if(data.id===0)board(data.message)
+  else if(data.id===1)confetti(data.message)
 }

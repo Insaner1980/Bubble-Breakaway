@@ -85,6 +85,12 @@ async function lagoon(tag) {
   if (tag === 'noengines-lagoon') await p.waitForSelector('html[data-no-engines-ready]', {state:'attached'})
   if (tag === 'web') {
     await p.waitForSelector('.painted #board canvas')
+    // Unknown drawing commands must leave the worker ready for the next move.
+    const [stage] = p.workers()
+    assert.ok(stage)
+    await stage.evaluate(() => {
+      self.onmessage(new MessageEvent('message', {data:{id:0,message:{run:[{do:'unknown'},{do:'__proto__'}]}}}))
+    })
     await p.context().setOffline(true)
   }
   await p.tap('.pointed')
